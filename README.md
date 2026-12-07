@@ -72,6 +72,7 @@ sections/
 ├── 08-lakeflow-jobs/job/lakeshore-daily.json        the job definition
 └── 09-cicd/bundle/                                  a real, deployable bundle
 resources.md      every official doc link the lessons use, by section
+assets/exam-cheat-sheet.pdf   the exam cheat sheet: 16 pages to print
 ```
 
 | Section | You build or learn | Main exam domain weight |
@@ -119,6 +120,9 @@ No `pip install`, no external services.
 
 - **[docs.databricks.com](https://docs.databricks.com/)** is the authority, always. Every lesson links
   the pages it relies on, collected in [`resources.md`](resources.md).
+- **[The exam cheat sheet](assets/exam-cheat-sheet.pdf)** is the course in 16 printable pages: the
+  decision forks and exam traps of every section, the old product names the exam still uses, and a
+  plan for the last week. Made for the two days before the exam.
 - **[The exam page](https://www.databricks.com/learn/certification/data-engineer-associate)** has the
   current guide. Re-read it two weeks before your exam.
 - **[Lakenaut](https://lakenaut.dev/)** is my free study site: one page per concept, a

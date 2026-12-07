@@ -10,6 +10,7 @@ Every official link the lessons use, generated from each lesson's `## Resources`
 
 ## Survival tools
 
+- The exam cheat sheet, 16 pages to print: decision forks, exam traps and the old product names, section by section: [`assets/exam-cheat-sheet.pdf`](assets/exam-cheat-sheet.pdf)
 - REbricked, a Databricks rename tracker. A good lead, not a source: confirm on the docs: https://rebricked.org/databricks/
 - Fernando's method article: https://medium.com/@fernandodenitto/how-i-passed-both-databricks-data-engineer-certifications-in-two-months-studying-after-work-843ef2390868
 
