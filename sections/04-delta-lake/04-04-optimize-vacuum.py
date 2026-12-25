@@ -3,8 +3,8 @@
 # MAGIC # OPTIMIZE & VACUUM essentials
 # MAGIC
 # MAGIC Delta's superpowers come from files + a log. Files accumulate; old versions
-# MAGIC pile up. Two commands keep a table healthy — and both have exam-favorite
-# MAGIC fine print. (Deep performance work continues in Section 12.)
+# MAGIC pile up. Two commands keep a table healthy — and both have fine print worth
+# MAGIC knowing. (Deep performance work continues in Section 12.)
 
 # COMMAND ----------
 
@@ -20,6 +20,8 @@
 # MAGIC Our `delta_lab` table is about to receive 10 separate single-row inserts —
 # MAGIC each one a commit, each one writing its own tiny file. This is exactly what
 # MAGIC drip-feeding ingestion does to real tables.
+# MAGIC
+# MAGIC > **Re-running?** This notebook drops `delta_lab` at the end, so run `04-01` first each time.
 
 # COMMAND ----------
 
@@ -76,7 +78,7 @@ assert result["zOrderStats"] is not None
 
 # MAGIC %md
 # MAGIC Our table is far too small to feel the difference; the mechanism is the point, and
-# MAGIC the exam still asks for this syntax. Two facts for 2026:
+# MAGIC you will still meet this syntax in existing code. Two facts for 2026:
 # MAGIC
 # MAGIC - For **new** tables the docs recommend **liquid clustering** over `ZORDER`, and
 # MAGIC   the two can't be combined on a table. Recognize Z-order; use liquid clustering.
@@ -104,11 +106,12 @@ assert result["zOrderStats"] is not None
 # MAGIC minutes old, so they survive — and that's the safety design, because:
 # MAGIC
 # MAGIC > **Once VACUUM deletes a version's files, time travel to that version is
-# MAGIC > gone.** Permanently. This is the single most-tested VACUUM fact.
+# MAGIC > gone.** Permanently. And on current runtimes a time travel query older than the
+# MAGIC > retention period is blocked even if VACUUM has not run yet.
 # MAGIC
-# MAGIC You *can* shorten retention — a deliberate, config-guarded choice we don't run
-# MAGIC here (reference card 4.8 has the fine print). The exam wants you to know: 7 days default,
-# MAGIC VACUUM trades history for storage cost, `DRY RUN` previews.
+# MAGIC Retention is a table property, `delta.deletedFileRetentionDuration`. Shortening it is a
+# MAGIC deliberate choice we don't make here (reference card 4.8 has the fine print). Remember:
+# MAGIC 7 days default, VACUUM trades history for storage cost, `DRY RUN` previews.
 # MAGIC
 # MAGIC ## 5. Lab cleanup
 # MAGIC

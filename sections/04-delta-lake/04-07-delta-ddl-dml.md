@@ -4,7 +4,7 @@ section: S4 — Delta Lake
 duration: ~7 min read
 type: 📄 reference card (Udemy article — no video)
 exam-domains: D3.1, D3.2
-verified: docs.databricks.com, 2026-08-29
+verified: docs.databricks.com, 2026-08-29; drop, clone and URLs re-checked 2026-12-24
 ---
 
 > **📄 Reference card.** No video, nothing to run. Every clause below was checked against
@@ -32,11 +32,12 @@ CREATE TABLE catalog.schema.name LIKE other_table             -- schema only, no
 | `IF NOT EXISTS` + `OR REPLACE` | Cannot be combined |
 | Managed vs external | **The `LOCATION` clause is the whole difference** |
 
-**Managed** — no `LOCATION`. Databricks owns the files; `DROP TABLE` deletes them.
+**Managed** — no `LOCATION`. Databricks owns the files; `DROP TABLE` deletes them, after a
+7-day window in which `UNDROP TABLE` can bring the table back.
 **External** — with `LOCATION`. `DROP TABLE` removes the metadata and **leaves the files**.
 
-**Trap:** the exam phrases this as a data-loss question. Dropping an external table does
-not delete data. Dropping a managed one does. Section 11 teaches external tables properly.
+**Trap:** this is a data-loss question. Dropping an external table does not delete data.
+Dropping a managed one does, once the 7-day `UNDROP` window has passed. Section 11 teaches external tables properly.
 
 ---
 
@@ -97,7 +98,7 @@ your columns: `INSERT INTO t (id, name) VALUES (…)`.
 | `WHEN NOT MATCHED [BY TARGET]` | In the source, not in the target | `INSERT *`, `INSERT (cols) VALUES (…)` |
 | `WHEN NOT MATCHED BY SOURCE` | In the target, not in the source | `UPDATE SET c = …`, `DELETE` — **no INSERT** |
 
-Rules that turn into exam questions:
+Rules to remember:
 
 - You may have **multiple clauses of each type**; all but the last must carry an `AND`.
 - **`WHEN NOT MATCHED BY SOURCE` cannot INSERT.** There is no source row to insert.
@@ -122,34 +123,44 @@ CREATE TABLE t SHALLOW CLONE src VERSION AS OF 12
 CREATE TABLE t SHALLOW CLONE src TIMESTAMP AS OF '2026-08-01'
 ```
 
+In Unity Catalog, `CREATE OR REPLACE` cannot overwrite an existing shallow clone: drop it
+first, which is what lesson 4.6 does.
+
 | | Deep clone | Shallow clone |
 |---|---|---|
 | Copies data files | **Yes** | **No** — metadata only |
 | Independent of source | Fully | **Depends on the source's files** |
 | Cost to create | Proportional to data | Near-instant |
-| Risk | None | `VACUUM` on the **source** breaks it |
+| Risk | None | Hive metastore: `VACUUM` on the **source** breaks it. Unity Catalog: it doesn't |
 
 Both copy schema, partitioning, invariants, nullability and properties, and **writes to
 either clone never affect the source**.
 
-**Trap:** the shallow-clone failure mode is a `FileNotFoundException` after someone
-vacuums the source. Use shallow clones for short-lived experiments — which is exactly how
-lesson 4.6 used them — and deep clones when the copy must outlive the source's maintenance.
+**Trap:** in the legacy Hive metastore, the shallow-clone failure mode is a
+`FileNotFoundException` after someone vacuums the source. For Unity Catalog tables the docs
+say vacuuming the source doesn't break the clone, and the clones of a dropped managed table
+keep reading only until its files are deleted. Use shallow clones for short-lived
+experiments — which is exactly how lesson 4.6 used them — and deep clones when the copy
+must stand on its own.
 
 ---
 
 ## Exam traps
 
-- **`DROP TABLE` on an external table does not delete the data.** On a managed one it does.
+- **`DROP TABLE` on an external table does not delete the data.** On a managed one it does,
+  after the 7-day `UNDROP` window.
 - **PK/FK/UNIQUE are informational.** Only `NOT NULL` and `CHECK` are enforced.
 - **`WHEN NOT MATCHED BY SOURCE` cannot insert.**
 - **Duplicate source rows fail a MERGE** — dedupe first.
 - **Positional `INSERT` + JSON-inferred columns = silent misalignment.** Name the columns.
-- **A shallow clone dies when the source is vacuumed.**
+- **A shallow clone is never an independent copy.** Vacuuming the source breaks it in the
+  Hive metastore, not in Unity Catalog.
 
 ## Resources
 
 - MERGE INTO: https://docs.databricks.com/aws/en/sql/language-manual/delta-merge-into
 - CREATE TABLE: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using
 - Constraints: https://docs.databricks.com/aws/en/tables/constraints
-- Clone: https://docs.databricks.com/aws/en/delta/clone
+- Clone: https://docs.databricks.com/aws/en/tables/operations/clone
+- Shallow clones in Unity Catalog: https://docs.databricks.com/aws/en/tables/operations/clone-unity-catalog
+- Drop a table: https://docs.databricks.com/aws/en/tables/operations/drop-table

@@ -62,7 +62,9 @@
 # MAGIC
 # MAGIC Every one of those statements was a **commit** to the transaction log.
 # MAGIC `DESCRIBE HISTORY` reads the log back: one **version** per operation, with
-# MAGIC who, when, and what.
+# MAGIC who, when, and what. You will also see one or two `OPTIMIZE` rows that you did not
+# MAGIC run: `auto` is `true` in their parameters. Databricks compacted the small files
+# MAGIC for you, and that is a commit like any other.
 
 # COMMAND ----------
 
@@ -73,7 +75,7 @@
 
 # MAGIC %md
 # MAGIC `DESCRIBE DETAIL` shows the table's physical facts: format (`delta`), number
-# MAGIC of data files, size, and the storage **location**.
+# MAGIC of data files and size. There is a `location` column too. Look at what it holds.
 
 # COMMAND ----------
 
@@ -91,22 +93,26 @@
 # COMMAND ----------
 
 location = (spark.sql("DESCRIBE DETAIL delta_lab").first()["location"])
-print(f"Table location: {location}\n")
 
-try:
-    for f in dbutils.fs.ls(location):
-        print(f.name)
-    log_listing = "allowed"
-except Exception as e:
-    log_listing = "blocked"
-    print("Direct file access is BLOCKED — and that's a feature:")
-    print(str(e)[:300], "…")
+if location:
+    try:
+        for f in dbutils.fs.ls(location):
+            print(f.name)
+        log_listing = "allowed"
+    except Exception as e:
+        log_listing = "blocked"
+        print("The folder has a path, but listing it is refused:")
+        print(str(e)[:300], "…")
+else:
+    log_listing = "no path"
+    print("DESCRIBE DETAIL returned an empty location: there is no path to list.")
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC If the listing was **blocked**: Unity Catalog protects managed-table storage —
-# MAGIC access goes through the *table*, with governance, not through raw paths. Old
+# MAGIC On Free Edition the location comes back **empty**, so there is no folder to list.
+# MAGIC Unity Catalog looks after managed-table storage, and access goes through the
+# MAGIC *table*, with governance: path-based access to managed tables is not supported. Old
 # MAGIC courses could browse freely because they used the legacy Hive metastore on
 # MAGIC open storage. The files are still exactly what we described — Parquet data
 # MAGIC plus a `_delta_log/` folder of JSON commits — you've just seen the log through

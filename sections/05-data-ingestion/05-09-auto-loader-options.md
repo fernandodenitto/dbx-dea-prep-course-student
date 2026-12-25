@@ -53,6 +53,10 @@ data looks like.
 | `cloudFiles.schemaEvolutionMode` | see below | What happens when a new column shows up |
 | `rescuedDataColumn` | none | Name of the column that collects everything that didn't fit. Conventionally `_rescued_data` |
 
+**The table evolves separately.** These options change the schema Auto Loader reads with. The
+Delta table accepts a new column only if the writer sets `.option("mergeSchema", "true")`, as
+in lesson 5.5. Without it, the restart fails with `DELTA_METADATA_MISMATCH`.
+
 `inferColumnTypes` defaulting to `false` is why `items` landed in lesson 5.5 as a **JSON
 string**, not an array: for JSON, CSV and XML, inference reads columns as strings, nested
 fields included, unless you ask otherwise. Lesson 6.4 will parse it with `from_json`.
@@ -103,7 +107,7 @@ default of 1000, **bytes** has no default at all.
 | Option | Default | What it does |
 |---|---|---|
 | `cloudFiles.includeExistingFiles` | `true` | Process files already in the directory, or only ones arriving after the stream starts |
-| `cloudFiles.pathGlobFilter` | none | Glob pattern, e.g. `"*.json"`. Note the **capital F** |
+| `pathGlobFilter` | none | Glob pattern, e.g. `"*.json"`. A generic file-source option, with no `cloudFiles.` prefix. Note the **capital F** |
 | `modifiedAfter` / `modifiedBefore` | none | Filter by file modification timestamp |
 | `cloudFiles.allowOverwrites` | `false` | Re-process a file whose contents changed at the same path |
 | `cloudFiles.backfillInterval` | none | Asynchronous backfill sweep, to catch files a notification may have missed. Don't use it with `useManagedFileEvents` |

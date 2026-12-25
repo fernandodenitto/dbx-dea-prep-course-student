@@ -55,7 +55,7 @@ always a missing `USE CATALOG` or `USE SCHEMA`.
 | Privilege | Grants |
 |---|---|
 | `SELECT` | Read a table, view or materialized view |
-| `MODIFY` | Insert, update and delete — the full DML set |
+| `MODIFY` | Insert, update and delete — the full DML set. The writer also needs `SELECT` on the table |
 | `USE CATALOG` / `USE SCHEMA` | Traverse into the container. Required, never sufficient |
 | `CREATE TABLE` | Create tables or views in a schema |
 | `CREATE SCHEMA` | Create schemas in a catalog |
@@ -67,7 +67,7 @@ always a missing `USE CATALOG` or `USE SCHEMA`.
 | `EXECUTE` | Invoke a function, or load a model for inference |
 | `REFRESH` | Manually refresh a materialized view |
 | `APPLY TAG` | Add and edit tags |
-| `BROWSE` | Discover an object and see its metadata **without** being able to use it |
+| `BROWSE` | Discover an object and see its metadata **without** being able to use it. For tables and other data objects, granted on the catalog |
 | `READ METADATA` | See all owner-visible metadata, change nothing |
 | `MANAGE` | Manage privileges, transfer ownership, rename, drop |
 | `ALL PRIVILEGES` | Everything on the object and its children — with exclusions, below |
@@ -165,7 +165,7 @@ included in it.
 
 ## Resources
 
-- Unity Catalog privileges: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/privileges
+- Unity Catalog privileges: https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference
 - GRANT: https://docs.databricks.com/aws/en/sql/language-manual/security-grant
 - Manage privileges: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
 - DENY statement: https://docs.databricks.com/aws/en/sql/language-manual/security-deny

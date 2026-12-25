@@ -15,9 +15,9 @@
 # MAGIC any single cell can switch language with a magic command: `%sql`, `%python`,
 # MAGIC `%md`. One notebook, several languages — that's normal Databricks style.
 # MAGIC
-# MAGIC > Legacy note: you may see `%fs` and `%sh` in older courses. `%fs` is the old
-# MAGIC > file-system magic — prefer `dbutils.fs` (below). `%sh` runs shell commands on
-# MAGIC > the driver — rarely needed in this course.
+# MAGIC > Note: you may see `%fs` and `%sh` in older courses. `%fs` is shorthand for the
+# MAGIC > `dbutils.fs` commands — we call `dbutils.fs` directly (below). `%sh` runs shell
+# MAGIC > commands on the driver — rarely needed in this course.
 
 # COMMAND ----------
 

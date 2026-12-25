@@ -54,7 +54,8 @@
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC CREATE OR REPLACE TABLE products_quick SHALLOW CLONE products;
+# MAGIC DROP TABLE IF EXISTS products_quick;
+# MAGIC CREATE TABLE products_quick SHALLOW CLONE products;
 # MAGIC
 # MAGIC SELECT count(*) AS shallow_rows FROM products_quick;
 
@@ -71,14 +72,19 @@ display(spark.createDataFrame(
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC The shallow clone reports (near) zero owned storage — it reads the source's
-# MAGIC files. Writes to a shallow clone create *new* files for the clone only
-# MAGIC (copy-on-write); the source is never modified.
+# MAGIC Compare the two rows. `DESCRIBE DETAIL` describes each table's latest snapshot, and
+# MAGIC the snapshot of a shallow clone counts the source's files it references. So the
+# MAGIC shallow clone shows the same file count and size as `products`, not zero. The documented proof that nothing
+# MAGIC was copied is the clone command's own metrics: run on its own, it returns
+# MAGIC `num_copied_files`, which is 0 for a shallow clone. Writes to a shallow clone create
+# MAGIC *new* files for the clone only (copy-on-write); the source is never modified.
 # MAGIC
-# MAGIC **The fine print the exam checks:** a shallow clone depends on the source's
-# MAGIC files. If the source runs `VACUUM` (or is dropped), the clone can lose the
-# MAGIC files it points to and break. Shallow = fast experiments; deep = anything
-# MAGIC that must outlive the source's maintenance.
+# MAGIC **The fine print:** a shallow clone depends on the source's files, so it is not an
+# MAGIC independent copy. In the legacy Hive metastore, a `VACUUM` on the source can delete
+# MAGIC files the clone still reads. For Unity Catalog tables like ours, the docs say
+# MAGIC vacuuming the source doesn't break the clone, and the clones of a dropped managed
+# MAGIC table keep reading only until its files are deleted. Shallow = fast experiments;
+# MAGIC deep = a copy that must stand on its own.
 # MAGIC
 # MAGIC ## Cleanup
 
@@ -98,7 +104,7 @@ display(spark.createDataFrame(
 # MAGIC | Copies | metadata + data | metadata only |
 # MAGIC | Cost/speed | storage ×2, slower | instant, ~free |
 # MAGIC | Independent? | fully | depends on source files |
-# MAGIC | Breaks if source VACUUMs? | no | possibly |
+# MAGIC | Breaks if source VACUUMs? | no | Hive metastore: yes · Unity Catalog: no |
 # MAGIC | Use for | staging, migration, backup-ish copies | quick tests, experiments |
 # MAGIC
 # MAGIC Both clone types are themselves Delta tables — with their own history from

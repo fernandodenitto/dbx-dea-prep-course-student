@@ -30,7 +30,8 @@ card covers the settings the exam reaches for.
 | **Job completion** | Upstream jobs finish with a matching result (Beta) |
 
 The exam guide names three: scheduled, file arrival, table update. A job can have up to five
-triggers under the **Multiple triggers** Beta, and Continuous can't be combined with any other.
+triggers (if the workspace refuses a second one, an admin turns on **Multiple Triggers** on the
+Previews page), and Continuous can't be combined with any other.
 
 **Trap:** *continuous* is a real trigger, but it is not "streaming". It restarts the job whenever
 a run ends, including after a failure, and you pay to stay running through idle hours. If a
@@ -44,7 +45,7 @@ location — not an arbitrary path. Only new files fire them, and wildcards aren
 |---|---|---|
 | **Minimum time between triggers** | File arrival, table update | A cooldown: at most one run per interval |
 | **Wait after last change** | File arrival, table update | Waits for quiet; each new change resets the timer |
-| **Trigger when** | Table update | **Any table is updated** or **All tables are updated**, up to 25 tables |
+| **Trigger when** | Table update | **Any table is updated** or **All tables are updated**. Up to 10 tables per trigger, or 25 when file events are enabled for every monitored table |
 
 ---
 
@@ -52,17 +53,19 @@ location — not an arbitrary path. Only new files fire them, and wildcards aren
 
 - **Maximum concurrent runs defaults to 1.** By default a second trigger while a run is
   active does not start a parallel run.
-- With **queueing** enabled, that run waits — for up to **48 hours** — instead of being
-  dropped.
+- With **queueing** enabled, that run waits as **Queued**, for up to **48 hours**. Queueing is on
+  by default for jobs created in the UI.
+- With queueing disabled, the run is **Skipped**.
 
-**Trap:** "the schedule fired but no run appeared" is usually the concurrency limit, not a
+**Trap:** "the schedule fired but the run shows Queued or Skipped" is the concurrency limit, not a
 broken trigger.
 
 ---
 
 ## Task dependencies and `run_if`
 
-Tasks form a DAG. Each dependency edge carries a **Run if** condition:
+Tasks form a DAG. Each task that has dependencies carries one **Run if** condition, evaluated
+over all of them:
 
 | Condition | Runs when | Status if not met |
 |---|---|---|
@@ -126,7 +129,7 @@ timed out. History is kept for up to 60 days.
 | Retries | Per task | Count plus a retry interval. `ingest_fx` in our job uses two. Most configurations don't retry by default; serverless jobs auto-optimize retries |
 | Run duration **Warning** | Per task and per job | Exceeding it fires an event you can notify on. **The run keeps going** |
 | Run duration **Timeout** | Per task and per job | Exceeding it sets the status to **Timed Out** and stops it. With retries, it applies to **each retry** |
-| Notifications | Job and task | On Start, Success, Failure, Duration warning; email or a system destination. Success also covers Succeeded with failures |
+| Notifications | Job and task | On Start, Success, Failure, Duration warning, and Streaming backlog for streaming tasks; email or a system destination. Success also covers Succeeded with failures |
 
 **Fixing a Timed Out task:** raise its Timeout above its real duration, with headroom. Concurrency
 and cluster auto-termination have nothing to do with it.

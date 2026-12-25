@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # Writing to tables: append, overwrite, MERGE
 # MAGIC
-# MAGIC Four ways to get data *into* a Delta table, and — more exam-relevant — four
+# MAGIC Four ways to get data *into* a Delta table, and — more important — four
 # MAGIC different answers to "what happens to the data already there?"
 
 # COMMAND ----------
@@ -111,8 +111,7 @@ print(f"products version before MERGE: {v_before_merge}")
 # MAGIC %md
 # MAGIC MERGE is also **idempotent by design** when keys match: run the same MERGE
 # MAGIC again and matched rows just get the same values — no duplicates. That's why
-# MAGIC MERGE (not INSERT) is the backbone of production upserts, and why the exam
-# MAGIC loves it.
+# MAGIC MERGE (not INSERT) is the backbone of production upserts.
 # MAGIC
 # MAGIC ## 4. Putting the catalog back (a 4.3 callback)
 # MAGIC

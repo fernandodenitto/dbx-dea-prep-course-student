@@ -42,6 +42,9 @@ print(f"Spark version: {spark.version}")
 # MAGIC
 # MAGIC `current_user()` returns the identity you're logged in as. Remember this function —
 # MAGIC it comes back when we talk about permissions and row-level security.
+# MAGIC
+# MAGIC > **Note:** the docs now mark `current_user()` as deprecated and recommend
+# MAGIC `session_user()`, which returns the same value. You will meet both.
 
 # COMMAND ----------
 

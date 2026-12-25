@@ -67,10 +67,11 @@
 # MAGIC pipeline (Databricks creates a serverless pipeline for it automatically — that's
 # MAGIC also its cost profile).
 # MAGIC
-# MAGIC Honest status: the docs list creating one from a **notebook on serverless
-# MAGIC compute** as **Beta** (runtime 18.1+), next to the established routes, a SQL
+# MAGIC Honest status: creating one from a **notebook on serverless compute**
+# MAGIC (runtime 18.1+) is the newest route, next to the established ones, a SQL
 # MAGIC warehouse or a Lakeflow pipeline. Measured working on Free Edition on
-# MAGIC 1 November 2026, in about 16 seconds. It may change.
+# MAGIC 1 November 2026, in about 16 seconds, when the docs still labeled it Beta. By
+# MAGIC late December 2026 the docs list it with no preview label. It may still change.
 
 # COMMAND ----------
 
@@ -143,7 +144,7 @@ print(f"after DROP SCHEDULE: {refresh_schedule()}")
 # MAGIC
 # MAGIC Auto-Loader-style incremental processing, declared in SQL. The query must read
 # MAGIC with the `STREAM` keyword, so the source must be append-only. Same three
-# MAGIC birthplaces, same Beta on the notebook route. Section 7 builds the real ones inside
+# MAGIC birthplaces, same fine print on the notebook route. Section 7 builds the real ones inside
 # MAGIC a pipeline; here, a throwaway to watch the mechanism.
 
 # COMMAND ----------
@@ -201,7 +202,7 @@ print("✓ gold layer online: summary table + revenue view + daily-revenue MV")
 # MAGIC Table = you refresh · view = computed per read, always current · MV =
 # MAGIC precomputed + managed refresh (pipeline-backed) · streaming table =
 # MAGIC incremental SQL ingestion (Section 7) · born on a SQL warehouse, in a pipeline, or
-# MAGIC in a serverless notebook (Beta), never on classic compute · refresh with SCHEDULE,
+# MAGIC in a serverless notebook, never on classic compute · refresh with SCHEDULE,
 # MAGIC TRIGGER ON UPDATE or a job, on the compute type that created it · the exam gives
 # MAGIC you readers, freshness and cost — you pick the object.
 

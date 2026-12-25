@@ -24,9 +24,10 @@ tutorial you find online are frequently on **different sides of a rename**.
 | **Lakeflow pipelines** (Spark Declarative Pipelines; **SDP** for short in this course) | Lakeflow Spark Declarative Pipelines · Lakeflow Declarative Pipelines (what the exam guide still says) · **Delta Live Tables (DLT)** |
 | **Lakeflow Connect** | *(new — no former name)* |
 | **Declarative Automation Bundles (DABs)** | Databricks Asset Bundles |
-| **AI/BI Dashboards** | Lakeview dashboards · DBSQL dashboards |
-| **Genie** | AI/BI Genie |
+| **AI/BI Dashboards** | Lakeview dashboards *(the older Databricks SQL dashboards are a different, retired product: the docs call them legacy dashboards)* |
+| **Genie** *(now the name of a family: Genie One, Genie Agents, Genie Code)* | AI/BI Genie |
 | **Genie Agent** | Genie space |
+| **Genie One** | Databricks One *(beyond the exam, not used in this course)* |
 | **Genie Code** | Databricks Assistant |
 | **Git folders** | Repos |
 | **Catalog Explorer** | Data Explorer |
@@ -71,8 +72,9 @@ Renaming a product does not rename everything it touches. Expect the former name
    built out of current-sounding vocabulary attached to wrong behaviour.
 3. **Watch for genuinely retired concepts.** This is the important distinction: *Repos →
    Git folders* is a rename, and both mean the same thing. *DBFS mounts → Unity Catalog
-   volumes* is **not** a rename — it is a replacement, and the old pattern is legacy. Same
-   for `hive_metastore` versus Unity Catalog, and for the old `USAGE` / `READ_METADATA`
+   volumes* is **not** a rename — it is a replacement, and the docs now mark DBFS mounts as
+   deprecated. Same for the legacy `hive_metastore` versus Unity Catalog, for the retired
+   legacy dashboards of Databricks SQL versus AI/BI Dashboards, and for the old `USAGE` / `READ_METADATA`
    privileges versus `USE CATALOG` / `USE SCHEMA` and `BROWSE` / `READ METADATA`.
 
 ---
@@ -107,4 +109,6 @@ When we checked four renames against it, one was wrong. The authority is
 - Unity Catalog volumes: https://docs.databricks.com/aws/en/volumes/
 - Medallion architecture (a.k.a. multi-hop): https://docs.databricks.com/aws/en/lakehouse/medallion
 - OpenSharing: https://docs.databricks.com/aws/en/opensharing/
+- Genie (the family): https://docs.databricks.com/aws/en/genie/
+- DBFS (deprecated): https://docs.databricks.com/aws/en/dbfs/
 - Unity Gateway: https://docs.databricks.com/aws/en/ai-gateway/

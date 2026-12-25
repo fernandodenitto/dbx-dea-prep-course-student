@@ -26,7 +26,7 @@ databricks bundle validate --strict            # same, and warnings become error
 databricks bundle plan                         # show the deployment plan
 databricks bundle deploy --target dev          # upload + create/update resources
 databricks bundle run my_job --target dev      # run a job, pipeline update or app
-databricks bundle summary                      # what is deployed, with URLs
+databricks bundle summary                      # the bundle's identity and resources, with URLs
 databricks bundle destroy --target dev         # remove the deployed resources
 databricks bundle sync                         # sync the tree to the workspace only
 databricks bundle open my_job                  # open the resource in a browser
@@ -50,7 +50,9 @@ exited 0. `bundle summary` after deploy lists what really exists.
 
 **Trap:** `bundle generate` alone connects nothing. Deploy the generated YAML without
 binding and you get a second copy of the job. Check generated YAML too: a pipeline task
-keeps its hardcoded `pipeline_id`.
+keeps its hardcoded `pipeline_id`. The docs say `generate job` supports only jobs with
+notebook tasks; v1.19.0 also wrote pipeline and condition tasks, so treat those as
+unsupported. The docs also say to pass `--target` to `deployment bind`.
 
 ---
 
@@ -70,9 +72,12 @@ keeps its hardcoded `pipeline_id`.
 | `run_as` | The identity the resources run as: `user_name` or `service_principal_name` |
 | `scripts` | Scripts the bundle can run |
 
-**Do not pin `workspace.host`.** This course had it pinned and it did two bad things:
-exposed the instance, and pointed every student's deploy at it. Leave it out and the CLI
-resolves the workspace from the caller's profile.
+**This bundle pins no `workspace.host`, on purpose.** The course had it pinned and it did
+two bad things: exposed the instance, and pointed every student's deploy at it. Leave it out
+and the CLI resolves the workspace from the caller's profile. That suits a bundle other
+people deploy to their own workspaces. A company with fixed dev, test and prod workspaces
+sets `host` per target, and the docs prefer the `host` mapping to the `profile` mapping
+because it is more portable.
 
 ---
 

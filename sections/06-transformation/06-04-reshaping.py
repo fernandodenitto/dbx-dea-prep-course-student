@@ -265,7 +265,7 @@ print(f"✓ one row per order, and the same revenue: {fold:,.2f}")
 # MAGIC `from_json` is the silver answer. For a quick look at a raw string column, the
 # MAGIC **colon** walks a JSON path without declaring a schema. It returns strings, so
 # MAGIC cast with `::`. And `parse_json` gives you a `VARIANT`, a typed semi-structured
-# MAGIC column that takes the same path syntax.
+# MAGIC column that takes the colon and the index too, but not `[*]`.
 
 # COMMAND ----------
 

@@ -4,7 +4,7 @@ section: S4 — Delta Lake
 duration: ~6 min read
 type: 📄 reference card (Udemy article — no video)
 exam-domains: D3.1, D6.4
-verified: docs.databricks.com, 2026-08-29
+verified: docs.databricks.com, 2026-08-29; retention, VACUUM, OPTIMIZE and URLs re-checked 2026-12-24
 ---
 
 > **📄 Reference card.** No video, nothing to run. Every default below was checked against
@@ -52,9 +52,9 @@ Returns one row per commit, newest first: the version, timestamp, user, the oper
 two columns worth knowing — **`operationParameters`** (what was asked for) and
 **`operationMetrics`** (what it did: rows added, files removed, and so on).
 
-**Note from our own validation:** `DESCRIBE HISTORY` is not valid inside a `FROM`
-subquery. To get the latest version programmatically, read it into a DataFrame and take
-`max(version)` — the pattern lesson 4.3 uses.
+**In a query:** the docs show it as a subquery, `SELECT * FROM (DESCRIBE HISTORY t) WHERE
+operation = 'OPTIMIZE'`. To get the latest version programmatically, lesson 4.3 reads it
+into a DataFrame and takes `max(version)`.
 
 ---
 
@@ -67,9 +67,10 @@ The two numbers are different, and that difference is the trap.
 | `delta.logRetentionDuration` | **`interval 30 days`** | How long the *transaction log* is kept — i.e. how much history exists |
 | `delta.deletedFileRetentionDuration` | **`interval 7 days`** | How long *unreferenced data files* survive before `VACUUM` may delete them |
 
-**In practice you can time travel about 7 days by default**, not 30 — because the log may
-still name a version whose data files have already been vacuumed away. History without
-files is not a readable version.
+**In practice you can time travel about 7 days by default**, not 30. On DBR 18.0 and above
+(12.2 LTS and above for Unity Catalog managed tables) a time travel query for a version
+older than `deletedFileRetentionDuration` is blocked, whether or not `VACUUM` has run. A
+version that is only in the log is not a readable version.
 
 To keep more, raise **both**. (On DBR 18.0 and above, `logRetentionDuration` must be
 greater than or equal to `deletedFileRetentionDuration`.)
@@ -95,13 +96,15 @@ Three things to hold on to:
 
 1. **`VACUUM` destroys time travel** beyond the retention threshold. The docs are explicit:
    the ability to query older versions is lost after running it.
-2. **There is a safety check** that refuses to vacuum below the retention interval. It is
-   disabled with `spark.databricks.delta.retentionDurationCheck.enabled = false` — and the
-   correct exam instinct is that you should not.
-3. **It breaks shallow clones of this table.** See the previous card.
+2. **Retention is a table property.** Set `delta.deletedFileRetentionDuration`; on DBR 18.0
+   and above `VACUUM` ignores a `RETAIN n HOURS` argument unless it is 0 hours. A safety
+   check, `spark.databricks.delta.retentionDurationCheck.enabled`, guards against a
+   dangerous `VACUUM` — and the correct instinct is to leave it on.
+3. **Shallow clones of this table** survive it in Unity Catalog and break in the legacy
+   Hive metastore. See the previous card.
 
 **Trap:** "we need to reclaim storage immediately" is bait. Vacuuming with a tiny retention
-can delete files that a *running* reader or an in-flight transaction still needs.
+can delete files that a long-running job has written but not yet committed.
 
 ---
 
@@ -109,7 +112,7 @@ can delete files that a *running* reader or an in-flight transaction still needs
 
 ```sql
 OPTIMIZE t;
-OPTIMIZE t WHERE order_date >= '2026-01-01';
+OPTIMIZE t WHERE order_date >= '2026-01-01';   -- partition or clustering key columns only
 OPTIMIZE t ZORDER BY (customer_id);
 OPTIMIZE t FULL;
 ```
@@ -120,31 +123,31 @@ and it is why the command exists.
 
 | Clause | Effect |
 |---|---|
-| `WHERE` | Restrict compaction to a slice — cheaper on big tables |
+| `WHERE` | Restrict compaction to a slice — cheaper on big tables. The filter may only use partition or clustering key columns |
 | `ZORDER BY` | Collocate related data in the same files, so data skipping (per-file min/max statistics, lesson 4.4) rules out more files |
-| `FULL` | Rewrite **all** files, including already-clustered ones (DBR 16.0+) |
+| `FULL` | Recluster after enabling liquid clustering or changing its keys. Files already clustered with the current keys are **not** rewritten (DBR 16.0+) |
 
 **The current recommendation:** *"Databricks recommends liquid clustering for all new
 tables instead of Z-ordering."* `ZORDER BY` is not allowed on a table that has liquid
 clustering enabled. Section 12 goes into the layout eras properly — for now, know that
-Z-ordering is the previous generation and still very much on the exam.
+Z-ordering is the previous generation, and you will still meet it in existing code.
 
 ---
 
 ## Exam traps
 
-- **30 days of log, 7 days of files.** History is bounded by the *files*, so the practical
-  time-travel window is the 7-day one. Answers that say "30 days" are usually the distractor.
+- **30 days of log, 7 days of files.** Time travel is bounded by the *file* retention, so the
+  practical window is the 7-day one. Answers that say "30 days" are usually the distractor.
 - **`RESTORE` adds a version**, it does not erase history.
 - **`VACUUM` is irreversible** and ends time travel past the threshold.
 - **`DRY RUN` deletes nothing** — the answer whenever a question asks how to check first.
 - **Liquid clustering over Z-ordering for new tables**, and the two are mutually exclusive.
-- **`DESCRIBE HISTORY` is not a subquery source.**
+- **`RETAIN n HOURS` no longer shortens retention** on DBR 18.0 and above. The table property does.
 
 ## Resources
 
-- Time travel and history: https://docs.databricks.com/aws/en/delta/history
-- VACUUM: https://docs.databricks.com/aws/en/delta/vacuum
+- Time travel and history: https://docs.databricks.com/aws/en/tables/history
+- VACUUM: https://docs.databricks.com/aws/en/tables/operations/vacuum
 - VACUUM (SQL manual): https://docs.databricks.com/aws/en/sql/language-manual/delta-vacuum
 - OPTIMIZE: https://docs.databricks.com/aws/en/sql/language-manual/delta-optimize
-- Data skipping: https://docs.databricks.com/aws/en/delta/data-skipping
+- Data skipping: https://docs.databricks.com/aws/en/tables/data-skipping

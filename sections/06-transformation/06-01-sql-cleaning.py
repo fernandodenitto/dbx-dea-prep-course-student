@@ -82,8 +82,8 @@ print(f"landed dirty batch: {len(dirty)} rows")
 # MAGIC Our contract for `silver.customers`, decided *before* writing SQL:
 # MAGIC 1. **One row per customer** — on conflict, the most recent `created_at` wins.
 # MAGIC 2. **A tie needs a rule too.** The re-export repeats the same `created_at`, so
-# MAGIC    190 customers tie on identical rows and 10 tie between a real email and a
-# MAGIC    NULL. Our rule: the NULL wins. The export is the source's latest word, and
+# MAGIC    184 customers tie on identical rows and 10 tie between a real email and a
+# MAGIC    NULL (the other 6 have a newer third row). Our rule: the NULL wins. The export is the source's latest word, and
 # MAGIC    if the CRM blanked an address, silver must not bring it back.
 # MAGIC 3. **Typed columns** — `created_at` becomes a real TIMESTAMP, not a string.
 # MAGIC 4. **Null emails survive** (a customer without an email is still a customer)

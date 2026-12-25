@@ -44,9 +44,11 @@
 # MAGIC %md
 # MAGIC ## 2. The limit of direct paths — and `read_files`
 # MAGIC
-# MAGIC `csv.`/`json.` direct queries accept **no options**. Our addresses file is
-# MAGIC tab-separated with a header — direct `csv.` would mangle it. The modern
-# MAGIC answer is the **`read_files`** table-valued function, which takes options:
+# MAGIC A bare `csv.`/`json.` query uses the **default options**. Our addresses file is
+# MAGIC tab-separated with a header, so a bare `csv.` mangles it into one column. (The docs'
+# MAGIC CSV page says you can't set options this way. The SQL reference shows a `WITH (…)`
+# MAGIC clause after the path, and it worked on Free Edition in December 2026.) The form the
+# MAGIC docs recommend is the **`read_files`** table-valued function, which takes options:
 
 # COMMAND ----------
 

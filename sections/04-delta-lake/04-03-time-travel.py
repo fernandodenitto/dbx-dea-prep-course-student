@@ -102,14 +102,15 @@ spark.sql(f"RESTORE TABLE products TO VERSION AS OF {v_before}")
 # MAGIC %md
 # MAGIC Look at the history: **RESTORE didn't erase anything** — it's a *new version*
 # MAGIC that points back to the old data. The mistaken update is still in the log,
-# MAGIC auditable forever (well — until VACUUM, next lesson).
+# MAGIC auditable for as long as the log keeps it (30 days by default).
 # MAGIC
 # MAGIC ## ✅ Recap
 # MAGIC
 # MAGIC `DESCRIBE HISTORY` = the audit trail · `VERSION AS OF` / `@v` /
 # MAGIC `TIMESTAMP AS OF` = read the past without touching the present ·
 # MAGIC `RESTORE TABLE … TO VERSION AS OF` = undo as a forward-written new version ·
-# MAGIC time travel depends on old files existing — which is exactly VACUUM's topic.
+# MAGIC time travel reaches back only as far as the file retention period (7 days by
+# MAGIC default) — which is exactly VACUUM's topic.
 
 # COMMAND ----------
 

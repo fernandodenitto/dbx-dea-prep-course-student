@@ -11,7 +11,9 @@
 # MAGIC watch it come out masked without touching the policy again.
 # MAGIC
 # MAGIC **Before you run this**, the governed tag has to exist. It is an *account-level*
-# MAGIC object, so it is not created in SQL — an account admin creates it once, with the
+# MAGIC object, created once. The docs give two routes, Catalog Explorer (**Govern** →
+# MAGIC **Governed Tags**) and the SQL statement `CREATE GOVERNED TAG`, and say account admins
+# MAGIC and workspace admins can create one by default. This notebook was validated with the
 # MAGIC CLI:
 # MAGIC
 # MAGIC ```
@@ -332,7 +334,7 @@ print("OK — no policies left on lakeshore.silver; the catalog is as we found i
 # MAGIC %md
 # MAGIC The governed tag itself is deliberately **not** dropped here: it is an
 # MAGIC account-level object created outside this notebook, and dropping it is the
-# MAGIC account admin's call, with the same CLI:
+# MAGIC call of whoever manages the tag, with the same CLI:
 # MAGIC
 # MAGIC ```
 # MAGIC databricks tag-policies delete-tag-policy lakeshore_pii

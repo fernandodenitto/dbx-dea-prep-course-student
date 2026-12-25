@@ -97,8 +97,8 @@ assert "BroadcastHashJoin" in join_plan
 # MAGIC
 # MAGIC ## 5. Change one thing, re-measure
 # MAGIC
-# MAGIC The one tuning knob serverless lets us set is `spark.sql.shuffle.partitions`. Its default
-# MAGIC here is `auto`. We change it, read the plan, time the query, and put it back.
+# MAGIC Of the exam guide's four tuning parameters, the only one serverless lets us set is
+# MAGIC `spark.sql.shuffle.partitions`. Its default here is `auto`. We change it, read the plan, time the query, and put it back.
 
 # COMMAND ----------
 

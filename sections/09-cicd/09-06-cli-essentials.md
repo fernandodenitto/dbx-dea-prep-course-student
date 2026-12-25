@@ -28,7 +28,11 @@ databricks auth switch            # set the default profile
 databricks auth logout
 ```
 
-Credentials live in `~/.databrickscfg`, one block per profile. **Every command takes
+Profiles live in `~/.databrickscfg`, one block per profile, with the host and other
+non-secret settings. Since CLI 1.0.0 the OAuth token from `auth login` is not in that file:
+it sits in the operating system's secure storage (Keychain on macOS, Credential Manager on
+Windows, Secret Service on Linux). A profile for a service principal's client secret or a
+personal access token still holds that value in the file. **Every command takes
 `-p/--profile`**, and on a machine with more than one workspace you should always pass it
 explicitly rather than trusting the default.
 
@@ -53,7 +57,7 @@ config file. That resolution order is the usual culprit.
 | `secrets` | Secret scopes and secrets |
 | `repos` / `git-credentials` | Git folders and the token behind them |
 | `jobs` | Create, edit, run, delete jobs |
-| `pipelines` | Lakeflow Spark Declarative Pipelines |
+| `pipelines` | Lakeflow pipelines (formerly Lakeflow Spark Declarative Pipelines, Delta Live Tables) |
 | `clusters`, `cluster-policies`, `instance-pools` | Classic compute |
 | `warehouses` | SQL warehouses |
 | `catalogs`, `schemas`, `tables`, `volumes`, `grants` | Unity Catalog |
@@ -126,8 +130,9 @@ convenience into automation.
   X without the UI" accepts either; there is rarely a UI-only answer.
 - **`submit` creates no job**, `run-now` needs one to exist.
 - **Unity Catalog and `jobs get`/`run-now` take positional arguments.**
-- **Settings resolve in an order:** environment variables come before `.databrickscfg`
-  profiles, and the CLI stops at the first match. When a command hits the wrong workspace,
+- **Settings resolve in an order:** bundle settings files first (inside a bundle folder),
+  then environment variables, then `.databrickscfg` profiles, and the CLI stops at the
+  first match. When a command hits the wrong workspace,
   `auth describe` explains why.
 - **`--format SOURCE`** is what makes notebooks reviewable in git.
 

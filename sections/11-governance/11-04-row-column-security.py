@@ -135,7 +135,9 @@ assert n == 100 and base == 200
 # MAGIC ### Row logic by person, with current_user()
 # MAGIC
 # MAGIC A view can join, which is where it earns its place. Here each support agent sees only
-# MAGIC the customers assigned to them, from a small assignments table.
+# MAGIC the customers assigned to them, from a small assignments table. `current_user()` is an
+# MAGIC alias of `session_user()` that the docs now mark as deprecated: prefer `session_user()`
+# MAGIC in new code.
 
 # COMMAND ----------
 

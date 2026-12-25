@@ -83,12 +83,15 @@ GROUP BY date(order_ts);
 ```
 
 **Reading another dataset as a stream** — the `STREAM()` wrapper is what makes the read
-incremental:
+a streaming, incremental one:
 
 ```sql
-FROM STREAM(lakeshore.bronze.sdp_orders_raw)   -- incremental
-FROM        lakeshore.bronze.sdp_orders_raw    -- full re-read, every update
+FROM STREAM(lakeshore.bronze.sdp_orders_raw)   -- streaming read: what a streaming table needs
+FROM        lakeshore.bronze.sdp_orders_raw    -- batch read: for materialized views and views
 ```
+
+A streaming table's query has to be a streaming query, so the second form inside
+`CREATE OR REFRESH STREAMING TABLE` is an error, not a slower read.
 
 **And a real gotcha from building this pipeline:** `read_files` **infers typed columns by
 default** — the nested `items` array arrives as `ARRAY<STRUCT<…>>`, ready to use. The same
@@ -118,7 +121,8 @@ AS SELECT … FROM STREAM(lakeshore.bronze.sdp_orders_raw);
 
 **Trap:** the default is *warn*, and warn **keeps the bad rows**. An answer claiming a bare
 `EXPECT` filters data is wrong — it only counts and reports. That metric is the point: you
-see quality degrade without losing data. Find it on the dataset's **Data quality** tab.
+see quality degrade without losing data. Find it in the pipeline's bottom panel: **Tables**,
+then **View data quality** in the **Expectations** column.
 
 ### Python equivalents
 
@@ -133,11 +137,12 @@ Plural forms take a dict of constraints: `@dp.expect_all`, `@dp.expect_all_or_dr
 
 ---
 
-## Pipeline modes — two independent switches
+## Pipeline mode and run behavior — two different things
 
-People conflate these constantly. They are unrelated.
+People conflate these constantly. One is a setting of the pipeline, the other follows from
+how an update is started.
 
-**Update mode — how the pipeline runs:**
+**Pipeline mode — when an update ends:**
 
 | | Triggered | Continuous |
 |---|---|---|
@@ -149,9 +154,13 @@ material and exam questions call the two sides development mode and production m
 
 | | Fast-start (development) | Automatic retry (production) |
 |---|---|---|
-| Started by | **Run** in the UI, ad-hoc updates | Jobs, API, every continuous pipeline |
+| Started by | **Run** in the UI, on a triggered pipeline | Jobs, API, every continuous pipeline |
 | Compute | Reused between updates, for fast iteration | Shuts down as soon as the run ends |
 | Failures | Pipeline retries are off, so you see the error | Retries on certain errors |
+
+The one link between the two: a continuous pipeline always gets automatic retry, even when
+you start it from the UI. For a triggered pipeline, **Run now with different settings**
+overrides the default for one run.
 
 **Trap:** "development mode" does not mean "triggered", and "production" does not mean
 "continuous". A triggered pipeline run by a job is the normal daily-batch shape.
@@ -163,10 +172,12 @@ material and exam questions call the two sides development mode and production m
 - **DLT, Lakeflow Declarative Pipelines, SDP, Lakeflow pipelines.** One product.
 - **A bare `EXPECT` keeps the bad rows.** Only `DROP ROW` removes them; only `FAIL UPDATE`
   stops the pipeline.
-- **`STREAM()` is what makes a read incremental.** Without it the source is re-read in full.
+- **`STREAM()` is what makes a read a streaming one.** Without it the read is batch, which a
+  streaming table rejects and a materialized view requires.
 - **Streaming table for append-only; materialized view when the source mutates.**
 - **Temporary views are not published** to the catalog.
-- **Update mode and deployment mode are independent switches.**
+- **Pipeline mode and run behavior are different things.** Triggered or continuous is a
+  setting; fast-start or automatic retry follows from how the update was started.
 
 ## Resources
 
