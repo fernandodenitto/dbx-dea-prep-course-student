@@ -62,7 +62,8 @@ for f in files:
 # MAGIC %md
 # MAGIC ## 3. Widgets: parameters for your notebook
 # MAGIC
-# MAGIC Widgets add input fields at the top of the notebook — and, crucially, **they're
+# MAGIC Widgets add input fields to the notebook, in the **Parameters** panel (the braces
+# MAGIC icon on the left; older material shows them above the first cell) — and, crucially, **they're
 # MAGIC how Lakeflow Jobs pass parameters to a notebook task** (Section 8). Define a
 # MAGIC default, read the value, and the notebook works both interactively and in a job.
 
@@ -78,7 +79,7 @@ for f in dbutils.fs.ls(f"/Volumes/lakeshore/landing/files/{entity}"):
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC Try it: change the widget at the top to `payments` — the cell above re-runs
+# MAGIC Try it: change the widget in the Parameters panel to `payments` — the cell above re-runs
 # MAGIC against a different folder. Same code, parameterized.
 # MAGIC
 # MAGIC ## 4. Reusing code: `%run` vs importing files
@@ -117,7 +118,7 @@ print(f"Module loaded from:                  {os.path.relpath(datagen.__file__, 
 # MAGIC %md
 # MAGIC ## 5. Genie Code (formerly Databricks Assistant)
 # MAGIC
-# MAGIC The sparkle icon (top right of every cell) opens **Genie Code** (formerly the Databricks Assistant):
+# MAGIC The lamp icon (top right of every cell) opens **Genie Code** (formerly the Databricks Assistant):
 # MAGIC it can explain a cell, fix an error, or draft code from a comment. Try asking it
 # MAGIC to explain the widgets cell above. Use it like a colleague — verify what it
 # MAGIC writes, especially column names.

@@ -46,7 +46,7 @@ resources (on v1.19.0 it did leave an empty `.bundle/<name>/<target>/files` fold
 does **not** prove the deployment works. A bundle can validate perfectly and
 deploy nothing at all, which is exactly the bug this course hit: a missing `include:`
 produced a valid, empty bundle. Read what `validate` prints, don't just check that it
-exited 0. `bundle summary` after deploy lists what really exists.
+exited 0. `bundle summary` lists every resource the bundle declares, with a URL once it is deployed.
 
 **Trap:** `bundle generate` alone connects nothing. Deploy the generated YAML without
 binding and you get a second copy of the job. Check generated YAML too: a pipeline task

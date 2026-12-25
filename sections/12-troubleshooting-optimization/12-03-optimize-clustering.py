@@ -175,13 +175,15 @@ show_refusal(f"OPTIMIZE {TABLE} ZORDER BY (customer_id)")
 show_refusal("CREATE OR REPLACE TABLE lakeshore.silver.scan_lab_bad (a INT, b INT) PARTITIONED BY (a) CLUSTER BY (b)")
 
 wide_columns = ", ".join(f"c{i} INT" for i in range(35))
-show_refusal(f"CREATE OR REPLACE TABLE lakeshore.silver.scan_lab_bad ({wide_columns}) CLUSTER BY (c33)")
+spark.sql(f"CREATE OR REPLACE TABLE lakeshore.silver.scan_lab_bad ({wide_columns})")
+show_refusal("ALTER TABLE lakeshore.silver.scan_lab_bad CLUSTER BY (c33)")
 
 # COMMAND ----------
 
 # MAGIC %md
 # MAGIC Four keys at most · no ZORDER on a clustered table · no partitioning with clustering ·
-# MAGIC keys need statistics, and by default those stop at the first 32 columns.
+# MAGIC keys need statistics, and by default those stop at the first 32 columns. `CLUSTER BY` in a
+# MAGIC `CREATE TABLE` adds the missing ones for you; `ALTER TABLE` refuses.
 # MAGIC
 # MAGIC ## 8. Removing keys, and AUTO
 

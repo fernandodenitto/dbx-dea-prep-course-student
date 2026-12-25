@@ -123,7 +123,8 @@ CREATE TABLE t SHALLOW CLONE src VERSION AS OF 12
 CREATE TABLE t SHALLOW CLONE src TIMESTAMP AS OF '2026-08-01'
 ```
 
-In Unity Catalog, `CREATE OR REPLACE` cannot overwrite an existing shallow clone: drop it
+In Unity Catalog, the docs say `CREATE OR REPLACE` cannot overwrite an existing shallow clone (a SQL
+warehouse accepted it in December 2026; do not rely on it): drop it
 first, which is what lesson 4.6 does.
 
 | | Deep clone | Shallow clone |

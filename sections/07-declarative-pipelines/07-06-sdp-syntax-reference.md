@@ -122,7 +122,8 @@ AS SELECT … FROM STREAM(lakeshore.bronze.sdp_orders_raw);
 **Trap:** the default is *warn*, and warn **keeps the bad rows**. An answer claiming a bare
 `EXPECT` filters data is wrong — it only counts and reports. That metric is the point: you
 see quality degrade without losing data. Find it in the pipeline's bottom panel: **Tables**,
-then **View data quality** in the **Expectations** column.
+then the link in the **Expectations** column (for example **3 met**; the docs call it
+**View data quality**).
 
 ### Python equivalents
 

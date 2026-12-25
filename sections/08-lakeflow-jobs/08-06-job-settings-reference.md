@@ -158,7 +158,8 @@ references (run id, start time, and similar) can be passed in as parameter value
 ## Repair runs
 
 A repair re-runs **only the unsuccessful tasks and their dependents**. Successful tasks
-are **not** re-executed. That is the whole point: recovering from a five-task failure without
+that don't depend on a failed one are **not** re-executed. A dependent task runs again even if
+it had succeeded, for example a cleanup task with **All done**. That is the whole point: recovering from a five-task failure without
 paying for the four that worked. It works only for jobs with two or more tasks, and it uses the
 job's current settings, so you can fix a path or a parameter first.
 
@@ -196,7 +197,7 @@ still on the exam.
 - **`run_if` defaults to All succeeded**, and *All done* is how cleanup tasks survive
   failure.
 - **Retries are per task.** Timeouts are per task and per job, and apply to each retry.
-- **Repair skips successful tasks** — but a partially-written failed task can duplicate
+- **Repair skips successful tasks, except the ones that depend on a repaired task** — and a partially-written failed task can duplicate
   data on repair.
 - **Job compute for scheduled work**, all-purpose for interactive.
 
